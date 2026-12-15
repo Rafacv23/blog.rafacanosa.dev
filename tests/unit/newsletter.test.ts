@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { migrate } from "drizzle-orm/libsql/migrator"
 import { createDb, type Db } from "../../src/db/index.ts"
 import type { Email } from "../../src/lib/email.ts"
-import { confirm, subscribe, unsubscribe } from "../../src/lib/newsletter.ts"
+import { confirm, sendNewPosts, subscribe, unsubscribe, type Post } from "../../src/lib/newsletter.ts"
+import { subscribers } from "../../src/db/schema.ts"
 
 const BASE = "https://blog.test"
 let db: Db
@@ -83,5 +84,73 @@ describe("limpieza", () => {
     const { purgeUnconfirmed } = await import("../../src/lib/newsletter.ts")
     await purgeUnconfirmed(db)
     expect((await db.query.subscribers.findMany()).map((s) => s.email).sort()).toEqual(["activo@x.com", "nuevo@x.com"])
+  })
+})
+
+describe("envío de artículos nuevos", () => {
+  let batches: { emails: Email[]; key: string }[]
+  const sendBatch = async (emails: Email[], key: string) => void batches.push({ emails, key })
+  const post = (slug: string, draft = false): Post => ({ slug, title: `Título ${slug}`, description: "Desc", draft })
+  const recipients = () => batches.flatMap((b) => b.emails.map((e) => e.to)).sort()
+
+  beforeEach(async () => {
+    batches = []
+    await db.insert(subscribers).values([
+      { email: "ana@x.com", token: "t1", status: "active" },
+      { email: "bea@x.com", token: "t2", status: "active" },
+      { email: "pendiente@x.com", token: "t3" },
+    ])
+  })
+
+  it("envía un artículo nuevo a los activos y nunca a los pendientes", async () => {
+    await sendNewPosts(db, [post("nuevo")], BASE, sendBatch)
+    expect(recipients()).toEqual(["ana@x.com", "bea@x.com"])
+    expect(batches[0].emails[0]).toMatchObject({ subject: "Título nuevo" })
+    expect(batches[0].emails[0].text).toContain(`${BASE}/nuevo`)
+  })
+
+  it("no reenvía lo que ya consta como enviado", async () => {
+    await sendNewPosts(db, [post("viejo")], BASE, sendBatch)
+    batches = []
+    const report = await sendNewPosts(db, [post("viejo"), post("nuevo")], BASE, sendBatch)
+    expect(batches.map((b) => b.key)).toEqual(["nuevo-0"])
+    expect(report).toEqual([{ slug: "nuevo", title: "Título nuevo", recipients: 2 }])
+  })
+
+  it("ignora los borradores", async () => {
+    expect(await sendNewPosts(db, [post("borrador", true)], BASE, sendBatch)).toEqual([])
+    expect(batches).toHaveLength(0)
+    await sendNewPosts(db, [post("borrador")], BASE, sendBatch)
+    expect(recipients()).toEqual(["ana@x.com", "bea@x.com"])
+  })
+
+  it("en simulación informa sin enviar ni registrar nada", async () => {
+    expect(await sendNewPosts(db, [post("nuevo")], BASE, sendBatch, "dry-run")).toEqual([
+      { slug: "nuevo", title: "Título nuevo", recipients: 2 },
+    ])
+    expect(batches).toHaveLength(0)
+    await sendNewPosts(db, [post("nuevo")], BASE, sendBatch)
+    expect(recipients()).toEqual(["ana@x.com", "bea@x.com"])
+  })
+
+  it("si falla un lote, el artículo no se registra y el reintento repite las mismas claves", async () => {
+    const many = Array.from({ length: 150 }, (_, i) => ({ email: `s${i}@x.com`, token: `m${i}`, status: "active" as const }))
+    await db.insert(subscribers).values(many)
+    const failSecond: typeof sendBatch = async (emails, key) => {
+      if (key.endsWith("-1")) throw new Error("Resend caído")
+      await sendBatch(emails, key)
+    }
+    await expect(sendNewPosts(db, [post("nuevo")], BASE, failSecond)).rejects.toThrow("Resend caído")
+    expect(await sendNewPosts(db, [post("nuevo")], BASE, sendBatch, "dry-run")).toHaveLength(1)
+    batches = []
+    await sendNewPosts(db, [post("nuevo")], BASE, sendBatch)
+    expect(batches.map((b) => [b.key, b.emails.length])).toEqual([["nuevo-0", 100], ["nuevo-1", 52]])
+  })
+
+  it("la carga inicial registra sin enviar", async () => {
+    await sendNewPosts(db, [post("a"), post("b")], BASE, sendBatch, "seed")
+    expect(batches).toHaveLength(0)
+    expect(await sendNewPosts(db, [post("a"), post("b")], BASE, sendBatch)).toEqual([])
+    expect(batches).toHaveLength(0)
   })
 })

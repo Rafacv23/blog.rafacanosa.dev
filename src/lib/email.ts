@@ -18,6 +18,13 @@ export const sendWithResend: Send = async (email) => {
   if (error) throw new Error(error.message)
 }
 
+/** Resend recuerda la clave 24 h: reintentar el mismo lote en ese plazo no duplica correos. */
+export async function sendBatchWithResend(emails: Email[], idempotencyKey: string) {
+  const resend = new Resend(process.env.RESEND_API_KEY)
+  const { error } = await resend.batch.send(emails.map((e) => ({ from: FROM, ...e })), { idempotencyKey })
+  if (error) throw new Error(`Falló el lote ${idempotencyKey}: ${error.message}`)
+}
+
 export const unsubscribeUrl = (baseUrl: string, token: string) => `${baseUrl}/newsletter/baja?token=${token}`
 
 /** Cabeceras para que Gmail/Yahoo muestren el botón "Cancelar suscripción" de un clic (hacen POST a la URL). */

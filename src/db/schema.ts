@@ -11,3 +11,9 @@ export const subscribers = sqliteTable("subscribers", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
   confirmedAt: integer("confirmed_at", { mode: "timestamp" }),
 })
+
+// Artículos ya enviados a la newsletter: lo que no esté aquí se envía en el siguiente envío.
+export const sentPosts = sqliteTable("sent_posts", {
+  slug: text("slug").primaryKey(),
+  sentAt: integer("sent_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
+})
