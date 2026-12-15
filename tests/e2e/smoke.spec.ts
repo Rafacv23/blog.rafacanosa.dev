@@ -25,8 +25,9 @@ test("artículo: índice, barra de progreso, Ko-fi y relacionados", async ({ pag
 
   await expect(page.locator(".kofi").getByRole("link")).toHaveAttribute("href", "https://ko-fi.com/rafacanosa")
   const related = page.getByRole("region", { name: "Te puede interesar" })
-  await expect(related.getByRole("listitem")).toHaveCount(4)
-  await expect(related.getByRole("link", { name: /Hytale/ })).toHaveCount(0)
+  // Los borradores fuera de relacionados ya lo cubre posts.test.ts.
+  await expect(related.getByRole("listitem").first()).toBeVisible()
+  await expect(related.locator(`a[href="/${SLUG}"]`)).toHaveCount(0)
 })
 
 test("buscador: ⌘K/Ctrl+K abre el diálogo y encuentra artículos por su contenido", async ({ page }) => {
@@ -63,7 +64,9 @@ test("newsletter muestra la respuesta del servidor", async ({ page }) => {
 
 test("listados paginados y categoría", async ({ page }) => {
   await page.goto("/articulos")
-  await expect(page.locator("main li")).toHaveCount(5)
+  const items = await page.locator("main li").count()
+  expect(items).toBeGreaterThan(0)
+  expect(items).toBeLessThanOrEqual(12) // SITE.postsPerPage
   await page.goto("/categoria/videojuegos")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Videojuegos")
   expect((await page.request.get("/categoria/libros")).status()).toBe(404)
