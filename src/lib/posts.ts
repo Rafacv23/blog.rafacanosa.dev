@@ -4,7 +4,7 @@ import type { Category } from "./site"
 export type PostLike = {
   id: string
   body?: string
-  data: { publishedAt: Date; category: Category; tags: string[]; draft: boolean }
+  data: { publishedAt: Date; updatedAt?: Date; category: Category; tags: string[]; draft: boolean }
 }
 
 export function sortPosts<T extends PostLike>(posts: T[], includeDrafts = false): T[] {
@@ -31,4 +31,17 @@ export function readingMinutes(markdown = ""): number {
 
 export function usedCategories<T extends PostLike>(posts: T[]): Category[] {
   return [...new Set(posts.map((p) => p.data.category))]
+}
+
+/** lastmod de cada ruta del sitemap: la fecha del artículo, o la del más reciente de su listado (paginado incluido). */
+export function sitemapLastmod<T extends PostLike>(posts: T[]): (path: string) => Date | undefined {
+  const newest = (list: T[]) => list.map((p) => p.data.updatedAt ?? p.data.publishedAt).sort((a, b) => b.getTime() - a.getTime())[0]
+  const published = sortPosts(posts)
+  return (path) => {
+    const base = path.replace(/\/\d+$/, "")
+    if (base === "" || base === "/" || base === "/articulos") return newest(published)
+    const category = base.match(/^\/categoria\/([^/]+)$/)?.[1]
+    if (category) return newest(published.filter((p) => p.data.category === category))
+    return newest(published.filter((p) => `/${p.id}` === base))
+  }
 }

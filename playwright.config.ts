@@ -10,5 +10,6 @@ export default defineConfig({
     url: "http://localhost:4321",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: { GOOGLE_SITE_VERIFICATION: "e2e-token" },
   },
 })

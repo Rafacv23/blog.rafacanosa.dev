@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { readingMinutes, relatedPosts, sortPosts, usedCategories, type PostLike } from "../../src/lib/posts.ts"
+import { readingMinutes, relatedPosts, sitemapLastmod, sortPosts, usedCategories, type PostLike } from "../../src/lib/posts.ts"
 
 const post = (id: string, date: string, category: PostLike["data"]["category"], tags: string[] = [], draft = false): PostLike => ({
   id,
@@ -34,5 +34,17 @@ describe("posts", () => {
 
   it("solo devuelve categorías con artículos", () => {
     expect(usedCategories(sortPosts(posts))).toEqual(["videojuegos", "libros"])
+  })
+
+  it("lastmod del sitemap: la del artículo, o la del más reciente de cada listado", () => {
+    const withUpdate = { ...post("c", "2025-02-01", "libros"), data: { ...post("c", "2025-02-01", "libros").data, updatedAt: new Date("2025-06-01") } }
+    const lastmod = sitemapLastmod([...posts.filter((p) => p.id !== "c"), withUpdate])
+    expect(lastmod("/a")).toEqual(new Date("2025-01-01"))
+    expect(lastmod("/c")).toEqual(new Date("2025-06-01"))
+    expect(lastmod("/")).toEqual(new Date("2025-06-01"))
+    expect(lastmod("/articulos/2")).toEqual(new Date("2025-06-01"))
+    expect(lastmod("/categoria/videojuegos")).toEqual(new Date("2025-04-01"))
+    expect(lastmod("/borrador")).toBeUndefined()
+    expect(lastmod("/privacidad")).toBeUndefined()
   })
 })
