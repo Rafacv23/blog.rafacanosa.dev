@@ -37,3 +37,6 @@ yarn-error.log*
 .astro
 test-results
 playwright-report
+
+# Issues locales
+.scratch
