@@ -141,6 +141,7 @@ describe("envío de artículos nuevos", () => {
       await sendBatch(emails, key)
     }
     await expect(sendNewPosts(db, [post("nuevo")], BASE, failSecond)).rejects.toThrow("Resend caído")
+    expect(await sendNewPosts(db, [post("nuevo")], BASE, sendBatch, "dry-run")).toHaveLength(1)
     batches = []
     await sendNewPosts(db, [post("nuevo")], BASE, sendBatch)
     expect(batches.map((b) => [b.key, b.emails.length])).toEqual([["nuevo-0", 100], ["nuevo-1", 52]])

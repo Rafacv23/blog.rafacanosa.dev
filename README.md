@@ -26,12 +26,17 @@ draft: true                   # opcional: se ve en `pnpm dev`, no se publica
 - Para un vídeo de YouTube pega el `<iframe>` tal cual en el Markdown.
 - Una categoría nueva aparece sola (home, `/categoria/...`, sitemap) en cuanto tiene un artículo. Para añadir una que no está en la lista, edítala en `src/lib/site.ts`.
 
-Al publicar, avisa a los suscriptores (lo pruebas antes con `--dry-run`):
+Al publicar, avisa a los suscriptores de los artículos que aún no constan como enviados
+(tabla `sent_posts`; un artículo solo se marca si salen todos sus lotes):
 
 ```sh
-pnpm newsletter:send <slug> --dry-run
-pnpm newsletter:send <slug>
+pnpm newsletter:send --dry-run        # qué se enviaría y a cuántos, sin enviar ni marcar
+pnpm newsletter:send                  # envía todo lo pendiente
+pnpm newsletter:send <slug>           # solo ese artículo (acepta también --dry-run)
+pnpm newsletter:send --seed           # carga inicial: marca todo como enviado sin enviar
 ```
+
+Antes de la primera vez: `pnpm db:migrate` y `pnpm newsletter:send --seed`, para no mandar los artículos antiguos.
 
 ## Desarrollo
 

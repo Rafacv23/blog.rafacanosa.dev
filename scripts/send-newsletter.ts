@@ -12,8 +12,9 @@ import { SITE } from "../src/lib/site.ts"
 const args = process.argv.slice(2)
 const flags = args.filter((a) => a.startsWith("--"))
 const [slug] = args.filter((a) => !a.startsWith("--"))
-const mode = flags.includes("--dry-run") ? "dry-run" : flags.includes("--seed") ? "seed" : "send"
-if (flags.some((f) => f !== "--dry-run" && f !== "--seed")) throw new Error("Uso: pnpm newsletter:send [<slug>] [--dry-run | --seed]")
+const modes = { "--dry-run": "dry-run", "--seed": "seed" } as const
+if (flags.length > 1 || flags.some((f) => !(f in modes))) throw new Error("Uso: pnpm newsletter:send [<slug>] [--dry-run | --seed]")
+const mode = flags.length ? modes[flags[0] as keyof typeof modes] : "send"
 
 const dir = "src/content/articulos"
 const readPost = (slug: string): Post => {
@@ -21,7 +22,7 @@ const readPost = (slug: string): Post => {
   const field = (name: string) => JSON.parse(md.match(new RegExp(`^${name}: (.+)$`, "m"))?.[1] ?? "null")
   return { slug, title: field("title"), description: field("description"), draft: field("draft") === true }
 }
-const posts = slug ? [readPost(slug)] : readdirSync(dir).map(readPost)
+const posts = slug ? [readPost(slug)] : readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => readPost(d.name))
 if (slug && posts[0].draft) throw new Error("Ese artículo es un borrador")
 
 const report = await sendNewPosts(createDb(), posts, SITE.url, sendBatchWithResend, mode)
