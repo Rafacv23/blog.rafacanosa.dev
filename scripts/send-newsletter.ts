@@ -1,32 +1,30 @@
-// Envía el aviso de un artículo nuevo a todos los suscriptores confirmados.
-// Uso: pnpm newsletter:send <slug> [--dry-run]
-import { readFileSync } from "node:fs"
-import { eq } from "drizzle-orm"
-import { Resend } from "resend"
+// Envía a los suscriptores activos los artículos publicados que aún no constan como enviados.
+// Uso: pnpm newsletter:send [<slug>] [--dry-run | --seed]
+//   <slug>     solo ese artículo (si ya consta como enviado, no hace nada)
+//   --dry-run  dice qué se enviaría y a cuántos, sin enviar ni registrar
+//   --seed     carga inicial: marca como enviados sin enviar
+import { readdirSync, readFileSync } from "node:fs"
 import { createDb } from "../src/db/index.ts"
-import { subscribers } from "../src/db/schema.ts"
-import { FROM, newPostEmail } from "../src/lib/email.ts"
-import { purgeUnconfirmed } from "../src/lib/newsletter.ts"
+import { sendBatchWithResend } from "../src/lib/email.ts"
+import { sendNewPosts, type Post } from "../src/lib/newsletter.ts"
 import { SITE } from "../src/lib/site.ts"
 
-const [slug, flag] = process.argv.slice(2)
-if (!slug) throw new Error("Uso: pnpm newsletter:send <slug> [--dry-run]")
+const args = process.argv.slice(2)
+const flags = args.filter((a) => a.startsWith("--"))
+const [slug] = args.filter((a) => !a.startsWith("--"))
+const mode = flags.includes("--dry-run") ? "dry-run" : flags.includes("--seed") ? "seed" : "send"
+if (flags.some((f) => f !== "--dry-run" && f !== "--seed")) throw new Error("Uso: pnpm newsletter:send [<slug>] [--dry-run | --seed]")
 
-const md = readFileSync(`src/content/articulos/${slug}/index.md`, "utf8")
-const field = (name: string) => JSON.parse(md.match(new RegExp(`^${name}: (.+)$`, "m"))?.[1] ?? "null")
-if (field("draft") === true) throw new Error("Ese artículo es un borrador")
-const post = { title: field("title"), description: field("description"), url: `${SITE.url}/${slug}` }
-
-const db = createDb()
-await purgeUnconfirmed(db)
-const list = await db.query.subscribers.findMany({ where: eq(subscribers.status, "active") })
-console.log(`«${post.title}» → ${list.length} suscriptores`)
-if (flag === "--dry-run") process.exit(0)
-
-const resend = new Resend(process.env.RESEND_API_KEY)
-for (let i = 0; i < list.length; i += 100) {
-  const batch = list.slice(i, i + 100).map((s) => ({ from: FROM, ...newPostEmail(s.email, SITE.url, s.token, post) }))
-  const { error } = await resend.batch.send(batch)
-  if (error) throw new Error(`Falló el lote ${i / 100 + 1}: ${error.message}`)
-  console.log(`Enviados ${i + batch.length}/${list.length}`)
+const dir = "src/content/articulos"
+const readPost = (slug: string): Post => {
+  const md = readFileSync(`${dir}/${slug}/index.md`, "utf8")
+  const field = (name: string) => JSON.parse(md.match(new RegExp(`^${name}: (.+)$`, "m"))?.[1] ?? "null")
+  return { slug, title: field("title"), description: field("description"), draft: field("draft") === true }
 }
+const posts = slug ? [readPost(slug)] : readdirSync(dir).map(readPost)
+if (slug && posts[0].draft) throw new Error("Ese artículo es un borrador")
+
+const report = await sendNewPosts(createDb(), posts, SITE.url, sendBatchWithResend, mode)
+if (!report.length) console.log("Nada nuevo que enviar")
+const verb = { send: "enviado", "dry-run": "se enviaría", seed: "marcado como enviado (sin enviar)" }[mode]
+for (const r of report) console.log(`«${r.title}» → ${verb}${mode === "seed" ? "" : ` a ${r.recipients} suscriptores`}`)
