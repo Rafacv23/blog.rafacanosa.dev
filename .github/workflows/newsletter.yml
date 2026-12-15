@@ -1,0 +1,40 @@
+name: Newsletter
+
+# Tras cada deploy a producción en Vercel, envía los artículos publicados que aún no constan
+# en `sent_posts`. Un redeploy sin artículos nuevos no envía nada.
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run: solo informa · send: envía lo pendiente · seed: marca todo como enviado sin enviar"
+        type: choice
+        options: [dry-run, send, seed]
+        default: dry-run
+
+# Nunca dos envíos a la vez, y sin cancelar uno a medias.
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  send:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    env:
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      MODE: ${{ inputs.mode || 'send' }}
+    steps:
+      # En deployment_status, el checkout es el commit desplegado.
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm newsletter:send $([ "$MODE" = send ] || echo "--$MODE")
