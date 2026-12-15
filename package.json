@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "newsletter:send": "node --env-file=.env scripts/send-newsletter.ts"
+    "newsletter:send": "node --env-file-if-exists=.env scripts/send-newsletter.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
