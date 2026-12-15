@@ -31,11 +31,14 @@ const { title, description, cover, coverAlt } = post.data
   .card {
     display: flex;
     flex-direction: column;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     padding: 1rem;
     transition: all 0.1s ease-in-out;
     &:hover {
       background-color: var(--card);
+      & h3 {
+        color: var(--accent);
+      }
     }
     &:active {
       transform: scale(0.98);
@@ -43,20 +46,27 @@ const { title, description, cover, coverAlt } = post.data
   }
   img {
     border-radius: 0.5rem;
+    border: 1px solid var(--border);
     margin-bottom: 1.5rem;
     width: 100%;
     max-height: 480px;
     object-fit: cover;
   }
   h3 {
-    font-size: 1.25rem;
-    margin-bottom: 1rem;
+    font-size: 1.125rem;
+    margin-bottom: 0.5rem;
+    transition: color 0.15s;
   }
   p {
     color: var(--secondary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* El texto queda alineado con los títulos de sección; el hover sobresale. */
+  .row,
+  .featured {
+    margin-inline: -1rem;
   }
   .row p {
     max-width: 50ch;

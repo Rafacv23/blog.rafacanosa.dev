@@ -3,15 +3,17 @@ import Icon from "./Icon.astro"
 ---
 
 <header class="container header">
-  <a href="/" class="title">blog.rafacanosa.dev</a>
+  <a href="/" class="brand">
+    <strong>Rafa Canosa</strong> <span class="blog">· blog</span>
+  </a>
   <nav>
-    <a href="/articulos" class="btn outline">Artículos</a>
-    <button type="button" class="btn outline" data-search-open aria-label="Buscar artículos" title="Buscar (⌘K)">
-      <Icon name="search" size={20} />
+    <a href="/articulos" class="item">Artículos</a>
+    <button type="button" class="item" data-search-open aria-label="Buscar artículos" title="Buscar (⌘K)">
+      <Icon name="search" size={18} />
     </button>
-    <button type="button" class="btn outline" id="theme-toggle" aria-label="Cambiar tema claro/oscuro">
-      <Icon name="sun" size={20} class="sun" />
-      <Icon name="moon" size={20} class="moon" />
+    <button type="button" class="item" id="theme-toggle" aria-label="Cambiar tema claro/oscuro">
+      <Icon name="sun" size={18} class="sun" />
+      <Icon name="moon" size={18} class="moon" />
     </button>
   </nav>
 </header>
@@ -30,24 +32,50 @@ import Icon from "./Icon.astro"
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 1rem;
-    margin-bottom: 2rem;
+    padding-top: 2.5rem;
+    margin-bottom: 2.5rem;
   }
-  .title {
-    font-size: 1.25rem;
-    font-weight: 300;
+  .brand {
+    font-size: 1.0625rem;
+    &:hover .blog {
+      color: var(--accent);
+    }
+  }
+  strong {
+    font-weight: 600;
+  }
+  .blog {
+    color: var(--secondary);
   }
   nav {
     display: flex;
+    align-items: center;
     gap: 0.25rem;
+  }
+  .item {
+    display: inline-flex;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--secondary);
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+    &:hover {
+      background: var(--card);
+      color: var(--foreground);
+    }
   }
   :global([data-theme="dark"] .sun),
   :global([data-theme="light"] .moon) {
     display: none;
   }
   @media (max-width: 600px) {
-    .title {
-      font-size: 1rem;
+    .header {
+      padding-top: 1.5rem;
+      margin-bottom: 1.5rem;
     }
     nav a {
       display: none;

@@ -86,7 +86,7 @@ import Icon from "./Icon.astro"
     margin: 10vh auto auto;
     width: min(600px, calc(100vw - 2rem));
     max-height: 70vh;
-    border: 1px solid var(--card);
+    border: 1px solid var(--border);
     border-radius: 0.75rem;
     background: var(--background);
     color: var(--foreground);
@@ -121,7 +121,7 @@ import Icon from "./Icon.astro"
     list-style: none;
   }
   .results:not(:empty) {
-    border-top: 1px solid var(--card);
+    border-top: 1px solid var(--border);
     padding-top: 0.5rem;
   }
   /* Los resultados los crea JS, así que no llevan el atributo de scope de Astro. */
@@ -141,7 +141,7 @@ import Icon from "./Icon.astro"
   }
   .results :global(mark) {
     background: none;
-    color: var(--foreground);
+    color: var(--accent);
     font-weight: 600;
   }
 </style>

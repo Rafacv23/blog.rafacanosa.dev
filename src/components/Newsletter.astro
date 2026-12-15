@@ -45,8 +45,7 @@
     margin-top: 3rem;
   }
   h2 {
-    font-size: 1.5rem;
-    font-weight: 500;
+    font-size: 1.125rem;
   }
   .lead,
   .legal {
@@ -55,8 +54,13 @@
   }
   .legal {
     font-size: 0.8rem;
+    color: var(--muted);
     & a {
       text-decoration: underline;
+      text-underline-offset: 3px;
+      &:hover {
+        color: var(--accent);
+      }
     }
   }
   form {
@@ -67,9 +71,9 @@
     flex: 1;
     font: inherit;
     padding: 10px 16px;
-    background-color: var(--card);
+    background-color: var(--background);
     color: var(--foreground);
-    border: 1px solid var(--card);
+    border: 1px solid var(--field);
     border-radius: 0.5rem;
   }
   .message:not(:empty) {
