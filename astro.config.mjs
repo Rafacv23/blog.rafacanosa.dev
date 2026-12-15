@@ -1,29 +1,15 @@
 // @ts-check
-import { readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { defineConfig, envField } from "astro/config"
 import vercel from "@astrojs/vercel"
 import sitemap from "@astrojs/sitemap"
-import { sitemapLastmod } from "./src/lib/posts.ts"
+import { frontmatterMeta, sitemapLastmod } from "./src/lib/posts.ts"
 
-// La config no puede usar getCollection: lee del frontmatter lo justo para el lastmod.
 const ARTICULOS = "./src/content/articulos"
 const lastmod = sitemapLastmod(
-  readdirSync(ARTICULOS).map((id) => {
-    const fm = readFileSync(`${ARTICULOS}/${id}/index.md`, "utf8").split("---")[1]
-    /** @param {string} key */
-    const get = (key) => fm.match(new RegExp(`^${key}:\\s*["']?([^"'\\n]+)`, "m"))?.[1].trim() ?? ""
-    const updatedAt = get("updatedAt")
-    return {
-      id,
-      data: {
-        publishedAt: new Date(get("publishedAt")),
-        updatedAt: updatedAt ? new Date(updatedAt) : undefined,
-        category: /** @type {import("./src/lib/site").Category} */ (get("category")),
-        tags: [],
-        draft: get("draft") === "true",
-      },
-    }
-  }),
+  readdirSync(ARTICULOS)
+    .filter((id) => existsSync(`${ARTICULOS}/${id}/index.md`))
+    .map((id) => frontmatterMeta(id, readFileSync(`${ARTICULOS}/${id}/index.md`, "utf8"))),
 )
 
 export default defineConfig({

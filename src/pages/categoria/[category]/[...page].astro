@@ -32,7 +32,7 @@ const jsonLd = {
 }
 ---
 
-<Base title={label + suffix} description={`Artículos sobre ${label.toLowerCase()} en ${SITE.name}${suffix}.`} jsonLd={jsonLd}>
+<Base title={`${label}${suffix}`} description={`Artículos sobre ${label.toLowerCase()} en ${SITE.name}${suffix}.`} jsonLd={jsonLd}>
   <main class="container">
     <h1 class="section-title">{label}</h1>
     <PostList page={page} />

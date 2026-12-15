@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { readingMinutes, relatedPosts, sitemapLastmod, sortPosts, usedCategories, type PostLike } from "../../src/lib/posts.ts"
+import { frontmatterMeta, readingMinutes, relatedPosts, sitemapLastmod, sortPosts, usedCategories, type PostLike } from "../../src/lib/posts.ts"
 
 const post = (id: string, date: string, category: PostLike["data"]["category"], tags: string[] = [], draft = false): PostLike => ({
   id,
@@ -46,5 +46,27 @@ describe("posts", () => {
     expect(lastmod("/categoria/videojuegos")).toEqual(new Date("2025-04-01"))
     expect(lastmod("/borrador")).toBeUndefined()
     expect(lastmod("/privacidad")).toBeUndefined()
+  })
+
+  it("lee del frontmatter las fechas, la categoría y el borrador, con comentarios como en la plantilla del README", () => {
+    const md = `---
+title: "Título del artículo"
+publishedAt: 2026-10-05
+updatedAt: 2026-10-10        # opcional
+category: videojuegos         # videojuegos | libros | cine | tecnologia | anime
+draft: true                   # opcional
+---
+
+## Primer apartado
+`
+    expect(frontmatterMeta("mi-post", md)).toEqual({
+      id: "mi-post",
+      data: { publishedAt: new Date("2026-10-05"), updatedAt: new Date("2026-10-10"), category: "videojuegos", tags: [], draft: true },
+    })
+    expect(frontmatterMeta("x", `---\npublishedAt: "2026-01-12"\ncategory: anime\n---\n`).data).toMatchObject({
+      publishedAt: new Date("2026-01-12"),
+      updatedAt: undefined,
+      draft: false,
+    })
   })
 })

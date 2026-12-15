@@ -33,13 +33,31 @@ export function usedCategories<T extends PostLike>(posts: T[]): Category[] {
   return [...new Set(posts.map((p) => p.data.category))]
 }
 
+/** Lo justo para el lastmod, leído del frontmatter a mano: astro.config no puede usar getCollection. */
+export function frontmatterMeta(id: string, markdown: string): PostLike {
+  const fm = markdown.split("---")[1] ?? ""
+  const get = (key: string) =>
+    fm.match(new RegExp(`^${key}:(.*)$`, "m"))?.[1].replace(/#.*/, "").trim().replace(/^["']|["']$/g, "") ?? ""
+  const updatedAt = get("updatedAt")
+  return {
+    id,
+    data: {
+      publishedAt: new Date(get("publishedAt")),
+      updatedAt: updatedAt ? new Date(updatedAt) : undefined,
+      category: get("category") as Category,
+      tags: [],
+      draft: get("draft") === "true",
+    },
+  }
+}
+
 /** lastmod de cada ruta del sitemap: la fecha del artículo, o la del más reciente de su listado (paginado incluido). */
 export function sitemapLastmod<T extends PostLike>(posts: T[]): (path: string) => Date | undefined {
   const newest = (list: T[]) => list.map((p) => p.data.updatedAt ?? p.data.publishedAt).sort((a, b) => b.getTime() - a.getTime())[0]
   const published = sortPosts(posts)
   return (path) => {
     const base = path.replace(/\/\d+$/, "")
-    if (base === "" || base === "/" || base === "/articulos") return newest(published)
+    if (base === "/" || base === "/articulos") return newest(published)
     const category = base.match(/^\/categoria\/([^/]+)$/)?.[1]
     if (category) return newest(published.filter((p) => p.data.category === category))
     return newest(published.filter((p) => `/${p.id}` === base))
