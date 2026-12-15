@@ -1,50 +1,54 @@
 ---
 import Icon from "./Icon.astro"
 import { SITE } from "../lib/site"
+
+const links = [
+  { title: "Mi web personal", href: SITE.authorUrl, icon: "globe" },
+  { title: "GitHub", href: SITE.github, icon: "github" },
+  { title: "RSS", href: "/rss.xml", icon: "rss" },
+  { title: "Invítame a un café en Ko-fi", href: SITE.kofi, icon: "coffee" },
+] as const
 ---
 
 <footer class="container footer">
-  <nav aria-label="Enlaces">
-    <a href={SITE.authorUrl} target="_blank" rel="noopener" title="Mi web personal"><Icon name="globe" size={20} /></a>
-    <a href={SITE.github} target="_blank" rel="noopener" title="GitHub"><Icon name="github" size={20} /></a>
-    <a href="/rss.xml" title="RSS"><Icon name="rss" size={20} /></a>
-    <a href={SITE.kofi} target="_blank" rel="noopener" title="Invítame a un café en Ko-fi"><Icon name="coffee" size={20} /></a>
-  </nav>
   <p>© {new Date().getFullYear()} Rafa Canosa · <a href="/privacidad">Privacidad</a></p>
+  <nav aria-label="Enlaces">
+    {
+      links.map(({ title, href, icon }) => (
+        <a href={href} title={title} aria-label={title} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener">
+          <Icon name={icon} size={16} />
+        </a>
+      ))
+    }
+  </nav>
 </footer>
 
 <style>
   .footer {
     display: flex;
-    flex-direction: column;
     align-items: center;
+    justify-content: space-between;
     gap: 1rem;
-    border-top: 1px solid var(--card);
-    margin-top: 3rem;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
-    font-size: 0.9rem;
-    color: var(--secondary);
+    margin-top: 5rem;
+    padding-bottom: 4rem;
+    font-size: 0.75rem;
+    color: var(--muted);
   }
   nav {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.25rem;
   }
   nav a {
     display: inline-flex;
-    padding: 0.5rem 1rem;
+    padding: 0.5rem;
     border-radius: 0.5rem;
-    color: var(--foreground);
-    transition: all 0.1s ease-in-out;
+    transition: color 0.15s, background-color 0.15s;
     &:hover {
       background-color: var(--card);
-    }
-    &:active {
-      transform: scale(0.95);
+      color: var(--foreground);
     }
   }
-  p a {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  p a:hover {
+    color: var(--accent);
   }
 </style>

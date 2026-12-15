@@ -66,16 +66,15 @@ const jsonLd = [
   </Fragment>
   <ReadingProgress slot="top" colors={cat.colors} />
 
-  <main class="container" style={`--accent-2:${cat.colors[1]}`}>
+  <main class="container">
     <article>
       <a href="/" class="btn outline back"><Icon name="arrow-left" /> Volver</a>
       <Image src={cover} alt={coverAlt} widths={[720, 1440]} sizes="(max-width: 720px) 100vw, 720px" loading="eager" class="cover" />
       <h1>{title}</h1>
       <p class="description">{description}</p>
       <p class="meta">
-        <a href={`/categoria/${category}`}>{cat.label}</a> ·
-        <time datetime={publishedAt.toISOString()}>{dateFmt.format(publishedAt)}</time> ·
-        {readingMinutes(post.body)} min de lectura
+        <a href={`/categoria/${category}`} class="tag" style={`--from:${cat.colors[0]};--to:${cat.colors[1]}`}>{cat.label}</a>
+        <span><time datetime={publishedAt.toISOString()}>{dateFmt.format(publishedAt)}</time> · {readingMinutes(post.body)} min de lectura</span>
       </p>
 
       <div class="body">
@@ -94,11 +93,12 @@ const jsonLd = [
 
 <style>
   .back {
-    margin-bottom: 1rem;
+    margin: 0 0 1rem -1rem;
     font-weight: 400;
   }
   :global(.cover) {
     border-radius: 0.5rem;
+    border: 1px solid var(--border);
     width: 100%;
     max-height: 480px;
     object-fit: cover;
@@ -118,10 +118,10 @@ const jsonLd = [
     font-size: 0.9rem;
     color: var(--secondary);
     margin-bottom: 2rem;
-    & a {
-      color: var(--foreground);
-      font-weight: 600;
-    }
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
   }
   .body {
     position: relative;

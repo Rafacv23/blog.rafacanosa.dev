@@ -74,14 +74,14 @@ const headings = Astro.props.headings.filter((h) => h.depth === 2 || h.depth ===
     display: block;
     padding: 0.3rem 0.75rem;
     color: var(--secondary);
-    border-left: 2px solid var(--card);
+    border-left: 2px solid var(--border);
     transition: color 0.15s, border-color 0.15s;
     &:hover {
-      color: var(--foreground);
+      color: var(--accent);
     }
     &[aria-current] {
-      color: var(--foreground);
-      border-color: var(--accent-2, var(--foreground));
+      color: var(--accent);
+      border-color: var(--accent);
       font-weight: 500;
     }
   }
@@ -105,10 +105,10 @@ const headings = Astro.props.headings.filter((h) => h.depth === 2 || h.depth ===
       padding: 0 0.75rem;
       pointer-events: none;
       list-style: none;
-      text-transform: uppercase;
-      font-size: 0.75rem;
-      letter-spacing: 0.05em;
-      color: var(--secondary);
+      text-transform: lowercase;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--muted);
     }
     summary::-webkit-details-marker {
       display: none;

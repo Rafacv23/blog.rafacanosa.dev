@@ -7,18 +7,26 @@
 
 :root,
 [data-theme="light"] {
-  --background: #fdfdfc;
-  --foreground: #21201c;
-  --secondary: #030712a7;
-  --card: #f5f4f4;
+  --background: #ffffff;
+  --foreground: #404040;
+  --secondary: #737373;
+  --muted: #a3a3a3;
+  --border: #f0f0f0;
+  --card: #fafafa;
+  --field: #e5e5e5;
+  --accent: #0f766e;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --background: #21201c;
-  --foreground: #fdfdfc;
-  --secondary: #f5f4f4c0;
-  --card: #e5e7eb0e;
+  --background: #0a0a0a;
+  --foreground: #d4d4d4;
+  --secondary: #a3a3a3;
+  --muted: #737373;
+  --border: #1a1a1a;
+  --card: #171717;
+  --field: #262626;
+  --accent: #5be5cf;
   color-scheme: dark;
 }
 
@@ -37,6 +45,12 @@ body {
   color: var(--foreground);
   background: var(--background);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--accent) 25%, transparent);
 }
 
 a {
@@ -50,7 +64,7 @@ img {
 }
 
 :focus-visible {
-  outline: 2px solid var(--foreground);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
@@ -64,6 +78,36 @@ img {
 
 .section-title {
   margin: 2rem 0 1rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+  text-transform: lowercase;
+}
+
+/* En listados y 404 el título de página es el h1, como en el portfolio. */
+h1.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+  text-transform: none;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* Etiqueta de categoría: único sitio, junto a la barra de progreso, con su degradado. */
+.tag {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, var(--from), var(--to));
 }
 
 .btn {
@@ -79,11 +123,11 @@ img {
   align-items: center;
   gap: 0.5rem;
   transition: all 0.1s ease-in-out;
-  background-color: var(--foreground);
+  background-color: var(--accent);
   color: var(--background);
 
   &:hover {
-    opacity: 0.8;
+    opacity: 0.9;
   }
   &:active {
     transform: scale(0.98);
@@ -101,6 +145,7 @@ img {
   &:hover {
     opacity: 1;
     background-color: var(--card);
+    color: var(--accent);
   }
   &:active {
     transform: scale(0.95);
@@ -150,10 +195,16 @@ img {
   }
   & a {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    &:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
   }
   & blockquote {
-    border-left: 3px solid var(--card);
+    border-left: 3px solid var(--field);
     padding-left: 1rem;
     color: var(--secondary);
   }
@@ -170,6 +221,7 @@ img {
   }
   & code {
     background: var(--card);
+    border: 1px solid var(--border);
     padding: 0.1rem 0.3rem;
     border-radius: 0.25rem;
   }
