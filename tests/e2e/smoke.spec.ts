@@ -77,11 +77,30 @@ test("SEO: canonical, OG, JSON-LD, sitemap, RSS y robots", async ({ page, reques
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://blog.rafacanosa.dev/${SLUG}`)
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/blog\.rafacanosa\.dev\/_astro\/.+\.jpg$/)
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
-  expect(ld[0]).toMatchObject({ "@type": "BlogPosting", headline: expect.stringContaining("Hytale") })
+  expect(ld[0]).toMatchObject({
+    "@type": "BlogPosting",
+    headline: expect.stringContaining("Hytale"),
+    datePublished: "2026-01-12T00:00:00.000Z",
+    dateModified: expect.any(String),
+    author: { "@type": "Person", url: "https://www.rafacanosa.dev" },
+  })
+  expect(ld[1]).toMatchObject({ "@type": "BreadcrumbList" })
+  // Playwright compila con GOOGLE_SITE_VERIFICATION=e2e-token; sin la variable no se pinta.
+  await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute("content", "e2e-token")
 
-  expect(await (await request.get("/sitemap-0.xml")).text()).toContain(`https://blog.rafacanosa.dev/${SLUG}`)
+  await page.goto("/categoria/videojuegos")
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://blog.rafacanosa.dev/categoria/videojuegos")
+  const catLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
+  expect(catLd).toMatchObject({ "@type": "BreadcrumbList", itemListElement: [{ name: "Inicio" }, { name: "Videojuegos" }] })
+
+  const sitemap = await (await request.get("/sitemap-0.xml")).text()
+  expect(sitemap).toContain(`<loc>https://blog.rafacanosa.dev/${SLUG}</loc><lastmod>2026-01-12T00:00:00.000Z</lastmod>`)
+  expect(sitemap).not.toContain("/newsletter/")
   expect(await (await request.get("/rss.xml")).text()).toContain(`https://blog.rafacanosa.dev/${SLUG}`)
-  expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap: https://blog.rafacanosa.dev/sitemap-index.xml")
+  const robots = await (await request.get("/robots.txt")).text()
+  expect(robots).toContain("Sitemap: https://blog.rafacanosa.dev/sitemap-index.xml")
+  expect(robots).toContain("Disallow: /api/")
+  expect(robots).not.toContain("/newsletter")
 })
 
 test("404 propia", async ({ page }) => {

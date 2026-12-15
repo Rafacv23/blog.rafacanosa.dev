@@ -1,7 +1,16 @@
 // @ts-check
-import { defineConfig } from "astro/config"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { defineConfig, envField } from "astro/config"
 import vercel from "@astrojs/vercel"
 import sitemap from "@astrojs/sitemap"
+import { frontmatterMeta, sitemapLastmod } from "./src/lib/posts.ts"
+
+const ARTICULOS = "./src/content/articulos"
+const lastmod = sitemapLastmod(
+  readdirSync(ARTICULOS)
+    .filter((id) => existsSync(`${ARTICULOS}/${id}/index.md`))
+    .map((id) => frontmatterMeta(id, readFileSync(`${ARTICULOS}/${id}/index.md`, "utf8"))),
+)
 
 export default defineConfig({
   site: "https://blog.rafacanosa.dev",
@@ -12,8 +21,17 @@ export default defineConfig({
   // Sin sesiones ni cookies no hay CSRF que evitar, y Gmail/Yahoo hacen POST sin cabecera Origin
   // al darse de baja con un clic (List-Unsubscribe-Post).
   security: { checkOrigin: false },
+  env: {
+    schema: {
+      // Meta de verificación de Google Search Console. Sin valor no se pinta.
+      GOOGLE_SITE_VERIFICATION: envField.string({ context: "server", access: "public", optional: true }),
+    },
+  },
   adapter: vercel({ webAnalytics: { enabled: true } }),
   integrations: [
-    sitemap({ filter: (page) => !page.includes("/newsletter/") }),
+    sitemap({
+      filter: (page) => !page.includes("/newsletter/"),
+      serialize: (item) => ({ ...item, lastmod: lastmod(new URL(item.url).pathname)?.toISOString() }),
+    }),
   ],
 })

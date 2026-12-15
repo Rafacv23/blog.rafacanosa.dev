@@ -11,10 +11,10 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths
 
 const { page } = Astro.props as { page: Page<CollectionEntry<"articulos">> }
-const title = page.currentPage > 1 ? `Artículos (página ${page.currentPage})` : "Artículos"
+const suffix = page.currentPage > 1 ? ` (página ${page.currentPage})` : ""
 ---
 
-<Base title={title} description={`Todos los artículos de ${SITE.name}.`}>
+<Base title={`Artículos${suffix}`} description={`Todos los artículos de ${SITE.name}${suffix}.`}>
   <main class="container">
     <h1 class="section-title">Artículos</h1>
     <PostList page={page} />
