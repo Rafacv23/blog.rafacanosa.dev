@@ -20,10 +20,19 @@ export const getStaticPaths = (async ({ paginate }) => {
 
 const { page } = Astro.props as { page: Page<CollectionEntry<"articulos">> }
 const label = CATEGORIES[Astro.params.category as Category].label
-const title = page.currentPage > 1 ? `${label} (página ${page.currentPage})` : label
+const suffix = page.currentPage > 1 ? ` (página ${page.currentPage})` : ""
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Inicio", item: SITE.url },
+    { "@type": "ListItem", position: 2, name: label, item: `${SITE.url}/categoria/${Astro.params.category}` },
+  ],
+}
 ---
 
-<Base title={title} description={`Artículos sobre ${label.toLowerCase()} en ${SITE.name}.`}>
+<Base title={`${label}${suffix}`} description={`Artículos sobre ${label.toLowerCase()} en ${SITE.name}${suffix}.`} jsonLd={jsonLd}>
   <main class="container">
     <h1 class="section-title">{label}</h1>
     <PostList page={page} />

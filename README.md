@@ -26,8 +26,11 @@ draft: true                   # opcional: se ve en `pnpm dev`, no se publica
 - Para un vídeo de YouTube pega el `<iframe>` tal cual en el Markdown.
 - Una categoría nueva aparece sola (home, `/categoria/...`, sitemap) en cuanto tiene un artículo. Para añadir una que no está en la lista, edítala en `src/lib/site.ts`.
 
-Al publicar, avisa a los suscriptores de los artículos que aún no constan como enviados
-(tabla `sent_posts`; un artículo solo se marca si salen todos sus lotes):
+Al publicar (quitar `draft` y hacer push a `main`), la newsletter sale sola: cuando Vercel termina el deploy a producción, la Action `Newsletter` envía a los suscriptores activos los artículos que aún no constan como enviados (tabla `sent_posts`; un artículo solo se marca si salen todos sus lotes). Un redeploy sin artículos nuevos no envía nada. También se lanza a mano desde la pestaña Actions → Newsletter → Run workflow, sobre `main`, con modo `dry-run` (por defecto), `send` o `seed`.
+
+La Action necesita los secretos de repositorio `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` y `RESEND_API_KEY` (Settings → Secrets and variables → Actions).
+
+Lo mismo en local:
 
 ```sh
 pnpm newsletter:send --dry-run        # qué se enviaría y a cuántos, sin enviar ni marcar
@@ -36,7 +39,7 @@ pnpm newsletter:send <slug>           # solo ese artículo (acepta también --dr
 pnpm newsletter:send --seed           # carga inicial: marca todo como enviado sin enviar
 ```
 
-Antes de la primera vez: `pnpm db:migrate` y `pnpm newsletter:send --seed`, para no mandar los artículos antiguos.
+Antes del primer deploy con la Action: `pnpm db:migrate` y la carga inicial (`pnpm newsletter:send --seed`, o la Action en modo `seed`), para no mandar los artículos antiguos.
 
 ## Desarrollo
 
