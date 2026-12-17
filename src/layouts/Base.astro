@@ -1,7 +1,7 @@
 ---
 import type { ImageMetadata } from "astro"
 import { getImage } from "astro:assets"
-import { GOOGLE_SITE_VERIFICATION } from "astro:env/server"
+import { ADSENSE_PUBLISHER_ID, ADSENSE_SLOT, GOOGLE_SITE_VERIFICATION } from "astro:env/server"
 import "../styles/global.css"
 import Header from "../components/Header.astro"
 import Footer from "../components/Footer.astro"
@@ -17,6 +17,8 @@ interface Props {
   type?: "website" | "article"
   noindex?: boolean
   jsonLd?: object | object[]
+  /** Solo los artículos llevan anuncios: carga el script de AdSense si está configurado. */
+  ads?: boolean
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   type = "website",
   noindex = false,
   jsonLd,
+  ads = false,
 } = Astro.props
 
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name
@@ -45,6 +48,17 @@ const ogUrl = new URL(og.src, Astro.site).href
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     {GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />}
+    {ADSENSE_PUBLISHER_ID && <meta name="google-adsense-account" content={`ca-${ADSENSE_PUBLISHER_ID}`} />}
+    {
+      ads && ADSENSE_PUBLISHER_ID && ADSENSE_SLOT && (
+        <script
+          async
+          is:inline
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADSENSE_PUBLISHER_ID}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
     <link rel="icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />

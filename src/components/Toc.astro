@@ -9,18 +9,24 @@ const headings = Astro.props.headings.filter((h) => h.depth === 2 || h.depth ===
 
 {
   headings.length >= 3 && (
-    <nav class="toc" aria-label="Índice del artículo">
-      <details>
-        <summary>Índice</summary>
-        <ol>
-          {headings.map((h) => (
-            <li class={`d${h.depth}`}>
-              <a href={`#${h.slug}`}>{h.text}</a>
-            </li>
-          ))}
-        </ol>
-      </details>
-    </nav>
+    <div class="toc-rail">
+      <div class="sticky">
+        <nav class="toc" aria-label="Índice del artículo">
+          <details>
+            <summary>Índice</summary>
+            <ol>
+              {headings.map((h) => (
+                <li class={`d${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+        {/* Lo que va bajo el índice (el anuncio lateral) solo se ve en escritorio. */}
+        <div class="below"><slot /></div>
+      </div>
+    </div>
   )
 }
 
@@ -67,6 +73,9 @@ const headings = Astro.props.headings.filter((h) => h.depth === 2 || h.depth ===
     list-style: none;
     padding: 0.75rem 0 0;
   }
+  .below {
+    display: none;
+  }
   .d3 {
     padding-left: 1rem;
   }
@@ -86,19 +95,30 @@ const headings = Astro.props.headings.filter((h) => h.depth === 2 || h.depth ===
     }
   }
   @media (min-width: 1280px) {
-    .toc {
+    .toc-rail {
       position: absolute;
       top: 0;
       bottom: 0;
       left: calc(100% + 2rem);
       width: 240px;
-      margin: 0;
     }
-    details {
+    .sticky {
       position: sticky;
       top: 2rem;
+    }
+    .toc {
+      margin: 0;
+    }
+    .below {
+      display: block;
+    }
+    details {
       max-height: calc(100vh - 4rem);
       overflow-y: auto;
+    }
+    /* Con anuncio debajo, el índice deja sitio para que el anuncio se vea. */
+    .sticky:has(.ad) details {
+      max-height: 45vh;
     }
     summary {
       background: none;

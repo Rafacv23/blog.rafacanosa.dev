@@ -25,6 +25,10 @@ export default defineConfig({
     schema: {
       // Meta de verificación de Google Search Console. Sin valor no se pinta.
       GOOGLE_SITE_VERIFICATION: envField.string({ context: "server", access: "public", optional: true }),
+      // ID de editor de AdSense (pub-…). Activa el meta de verificación y ads.txt.
+      ADSENSE_PUBLISHER_ID: envField.string({ context: "server", access: "public", optional: true, startsWith: "pub-" }),
+      // ID del bloque de anuncios. Con él y el ID de editor se carga el script y se pintan las unidades.
+      ADSENSE_SLOT: envField.string({ context: "server", access: "public", optional: true }),
     },
   },
   adapter: vercel({ webAnalytics: { enabled: true } }),

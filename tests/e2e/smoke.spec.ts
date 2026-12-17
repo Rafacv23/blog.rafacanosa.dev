@@ -111,3 +111,43 @@ test("404 propia", async ({ page }) => {
   expect(res!.status()).toBe(404)
   await expect(page.getByRole("heading", { level: 1 })).toContainText("404")
 })
+
+// Playwright compila dos veces: con ADSENSE_* (puerto 4321) y sin ellas (4322, ver playwright.config.ts).
+test("anuncios: dos unidades solo en el artículo (lateral solo en escritorio) y ads.txt", async ({ page, request }) => {
+  // Sin el script real: solo se prueba lo que pinta el blog, no lo que inyecta AdSense.
+  await page.route("https://pagead2.googlesyndication.com/**", (route) => route.abort())
+  await page.setViewportSize({ width: 1400, height: 900 })
+  await page.goto(`/${SLUG}`)
+  await expect(page.locator('meta[name="google-adsense-account"]')).toHaveAttribute("content", "ca-pub-0000000000000000")
+  await expect(page.locator('script[src*="adsbygoogle.js?client=ca-pub-0000000000000000"]')).toHaveCount(1)
+  const units = page.locator("ins.adsbygoogle")
+  await expect(units).toHaveCount(2)
+  await expect(units.first()).toHaveAttribute("data-ad-slot", "1111111111")
+  // Ninguna a mitad del texto: la de final va después del cuerpo y la lateral, bajo el índice.
+  await expect(page.locator("[data-article-body] ins.adsbygoogle")).toHaveCount(0)
+  // Sin el script real la unidad está vacía (alto 0): se mira el ancho, que es lo que decide si se pide.
+  const railWidth = () => page.locator(".toc-rail ins.adsbygoogle").evaluate((el) => (el as HTMLElement).offsetWidth)
+  expect(await railWidth()).toBe(240)
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  expect(await railWidth()).toBe(0)
+
+  for (const path of ["/", "/articulos", "/categoria/videojuegos", "/privacidad", "/esto-no-existe"]) {
+    await page.goto(path)
+    await expect(page.locator("ins.adsbygoogle"), path).toHaveCount(0)
+    await expect(page.locator('script[src*="adsbygoogle"]'), path).toHaveCount(0)
+  }
+  await page.goto("/privacidad")
+  await expect(page.getByRole("heading", { name: "Cómo cambiar tu consentimiento" })).toBeVisible()
+  expect(await (await request.get("/ads.txt")).text()).toBe("google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n")
+})
+
+test("anuncios: sin ADSENSE_PUBLISHER_ID no hay script, unidades ni ads.txt", async ({ page, request }) => {
+  const base = "http://localhost:4322"
+  await page.goto(`${base}/${SLUG}`)
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hytale")
+  await expect(page.locator('script[src*="adsbygoogle"], ins.adsbygoogle, meta[name="google-adsense-account"]')).toHaveCount(0)
+  expect((await request.get(`${base}/ads.txt`)).status()).toBe(404)
+  await page.goto(`${base}/privacidad`)
+  await expect(page.getByText("no usa cookies de seguimiento ni de publicidad")).toBeVisible()
+})

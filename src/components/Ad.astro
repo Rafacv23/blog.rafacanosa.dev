@@ -1,0 +1,29 @@
+---
+import { ADSENSE_PUBLISHER_ID, ADSENSE_SLOT } from "astro:env/server"
+---
+
+{
+  ADSENSE_PUBLISHER_ID && ADSENSE_SLOT && (
+    <div class="ad">
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={`ca-${ADSENSE_PUBLISHER_ID}`}
+        data-ad-slot={ADSENSE_SLOT}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      {/* Una unidad oculta (el lateral en móvil) no se pide: AdSense falla si no tiene ancho.
+          ponytail: si se pasa de móvil a escritorio sin recargar, el lateral queda vacío. */}
+      <script is:inline>
+        if (document.currentScript.previousElementSibling.offsetWidth) (window.adsbygoogle ||= []).push({})
+      </script>
+    </div>
+  )
+}
+
+<style>
+  .ad {
+    margin: 2rem 0;
+  }
+</style>
