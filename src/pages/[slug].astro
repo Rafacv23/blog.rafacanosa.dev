@@ -59,7 +59,7 @@ const jsonLd = [
 ]
 ---
 
-<Base title={title} description={description} image={cover} imageAlt={coverAlt} type="article" jsonLd={jsonLd} ads>
+<Base title={title} description={description} image={cover} imageAlt={coverAlt} type="article" jsonLd={jsonLd} withAds>
   <Fragment slot="head">
     <meta property="article:published_time" content={publishedAt.toISOString()} />
     {updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()} />}

@@ -1,10 +1,7 @@
 ---
-import { ADSENSE_PUBLISHER_ID, ADSENSE_SLOT } from "astro:env/server"
 import Base from "../layouts/Base.astro"
 import { SITE } from "../lib/site"
-
-// La parte de publicidad solo aparece cuando los anuncios están activos.
-const ads = Boolean(ADSENSE_PUBLISHER_ID && ADSENSE_SLOT)
+import { adsEnabled } from "../lib/ads"
 ---
 
 <Base title="Política de privacidad" description="Qué datos guarda este blog, para qué y cómo borrarlos.">
@@ -39,7 +36,7 @@ const ads = Boolean(ADSENSE_PUBLISHER_ID && ADSENSE_SLOT)
       <li><strong>Turso</strong> (ChiselStrike Inc.): base de datos donde se guarda tu email.</li>
       <li><strong>Resend</strong> (Plus Five Five Inc.): servicio que envía los emails.</li>
       <li><strong>Vercel</strong> (Vercel Inc.): alojamiento de la web y analítica de visitas.</li>
-      {ads && <li><strong>Google</strong> (Google Ireland Ltd.): anuncios de Google AdSense.</li>}
+      {adsEnabled && <li><strong>Google</strong> (Google Ireland Ltd.): anuncios de Google AdSense.</li>}
     </ul>
     <p>
       Algunos de estos servicios pueden tratar datos fuera del Espacio Económico Europeo, bajo las garantías previstas en
@@ -54,7 +51,8 @@ const ads = Boolean(ADSENSE_PUBLISHER_ID && ADSENSE_SLOT)
     </p>
 
     {
-      ads ? (
+      // La parte de publicidad solo aparece cuando los anuncios están activos.
+      adsEnabled ? (
         <>
           <h2>Publicidad y cookies</h2>
           <p>

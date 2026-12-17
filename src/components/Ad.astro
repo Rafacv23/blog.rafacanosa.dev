@@ -1,15 +1,15 @@
 ---
-import { ADSENSE_PUBLISHER_ID, ADSENSE_SLOT } from "astro:env/server"
+import { adClient, adSlot, adsEnabled } from "../lib/ads"
 ---
 
 {
-  ADSENSE_PUBLISHER_ID && ADSENSE_SLOT && (
+  adsEnabled && (
     <div class="ad">
       <ins
         class="adsbygoogle"
         style="display:block"
-        data-ad-client={`ca-${ADSENSE_PUBLISHER_ID}`}
-        data-ad-slot={ADSENSE_SLOT}
+        data-ad-client={adClient}
+        data-ad-slot={adSlot}
         data-ad-format="auto"
         data-full-width-responsive="true"
       />
