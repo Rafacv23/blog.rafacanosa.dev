@@ -3,13 +3,13 @@ import Icon from "./Icon.astro"
 import { SITE } from "../lib/site"
 ---
 
-<aside class="kofi">
-  <p><strong>¿Te ha gustado?</strong> El blog no tiene anuncios. Si quieres apoyarlo, puedes invitarme a un café.</p>
-  <a href={SITE.kofi} target="_blank" rel="noopener" class="btn"><Icon name="coffee" /> Invítame a un café</a>
+<aside class="support">
+  <p><strong>¿Te ha gustado?</strong> Si quieres apoyar el blog, puedes hacerlo en GitHub Sponsors.</p>
+  <a href={SITE.sponsors} target="_blank" rel="noopener" class="btn"><Icon name="heart" /> Apoyar el blog</a>
 </aside>
 
 <style>
-  .kofi {
+  .support {
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -26,7 +26,7 @@ import { SITE } from "../lib/site"
     }
   }
   @media (max-width: 600px) {
-    .kofi {
+    .support {
       flex-direction: column;
       align-items: stretch;
       & a {

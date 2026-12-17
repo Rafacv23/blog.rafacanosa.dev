@@ -5,8 +5,8 @@ export const SITE = {
   url: "https://blog.rafacanosa.dev",
   author: "Rafa Canosa",
   authorUrl: "https://www.rafacanosa.dev",
-  kofi: "https://ko-fi.com/rafacanosa",
   github: "https://github.com/rafacv23",
+  sponsors: "https://github.com/sponsors/rafacv23",
   contactEmail: "rafatriedcoding@gmail.com",
   postsPerPage: 12,
 }

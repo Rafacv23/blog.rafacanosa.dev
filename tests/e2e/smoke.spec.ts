@@ -11,7 +11,7 @@ test("home: destacado, últimas entradas y navegación a un artículo", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Hytale")
 })
 
-test("artículo: índice, barra de progreso, Ko-fi y relacionados", async ({ page }) => {
+test("artículo: índice, barra de progreso, Sponsors y relacionados", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   await page.goto(`/${SLUG}`)
   const toc = page.getByRole("navigation", { name: "Índice del artículo" })
@@ -23,7 +23,10 @@ test("artículo: índice, barra de progreso, Ko-fi y relacionados", async ({ pag
   await expect.poll(progress).toBeGreaterThan(0.2)
   await expect(toc.locator("a[aria-current]")).toHaveCount(1)
 
-  await expect(page.locator(".kofi").getByRole("link")).toHaveAttribute("href", "https://ko-fi.com/rafacanosa")
+  const sponsors = "https://github.com/sponsors/rafacv23"
+  await expect(page.locator(".support").getByRole("link")).toHaveAttribute("href", sponsors)
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /GitHub Sponsors/ })).toHaveAttribute("href", sponsors)
+  expect(await page.content()).not.toMatch(/ko-?fi|no tiene anuncios/i)
   const related = page.getByRole("region", { name: "Te puede interesar" })
   // Los borradores fuera de relacionados ya lo cubre posts.test.ts.
   await expect(related.getByRole("listitem").first()).toBeVisible()
