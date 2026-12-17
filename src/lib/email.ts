@@ -36,26 +36,34 @@ export const unsubscribeHeaders = (baseUrl: string, token: string) => ({
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
 
+// Paleta clara del blog (global.css): los clientes de correo no entienden variables CSS ni el selector de tema.
+const C = { bg: "#ffffff", card: "#fafafa", border: "#f0f0f0", fg: "#404040", secondary: "#737373", muted: "#a3a3a3", accent: "#0f766e" }
+const FONT = `Geist,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif`
+
 function layout(preview: string, body: string, unsubscribe?: string) {
   const footer = unsubscribe
     ? `Recibes este email porque te suscribiste a la newsletter de ${SITE.name}.<br>
-       <a href="${unsubscribe}" style="color:#21201c;font-weight:600;text-decoration:none">Darme de baja</a>`
+       <a href="${unsubscribe}" style="color:${C.secondary};text-decoration:underline">Darme de baja</a>`
     : `Si no has sido tú, ignora este email y no volverás a saber de mí.`
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"></head>
-<body style="margin:0;background:#fdfdfc;font-family:sans-serif">
-<span style="display:none">${esc(preview)}</span>
-<div style="max-width:600px;margin:0 auto;padding:20px;color:#030712a7;font-size:14px;line-height:20px">
+  // Tabla en vez de div centrado: Outlook ignora max-width y margin:auto.
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:${C.bg};font-family:${FONT}">
+<span style="display:none;max-height:0;overflow:hidden">${esc(preview)}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg}"><tr><td align="center" style="padding:40px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:${FONT};color:${C.fg};font-size:15px;line-height:24px">
+<tr><td style="padding-bottom:32px;font-size:17px"><a href="${SITE.url}" style="color:${C.fg};text-decoration:none"><strong style="font-weight:600">${SITE.author}</strong> <span style="color:${C.secondary}">· blog</span></a></td></tr>
+<tr><td style="background:${C.card};border:1px solid ${C.border};border-radius:12px;padding:28px 24px">
 ${body}
-<p style="margin-top:30px">Un saludo,<br>– Rafa Canosa</p>
-<hr style="border:none;border-top:1px solid #f5f4f4;margin:30px 0">
-<p style="text-align:center;font-size:12px">© ${new Date().getFullYear()} blog.rafacanosa.dev · ${footer}</p>
-</div></body></html>`
+<p style="margin:28px 0 0">Un saludo,<br>– Rafa</p>
+</td></tr>
+<tr><td style="padding-top:24px;text-align:center;font-size:12px;line-height:18px;color:${C.muted}">© ${new Date().getFullYear()} ${SITE.author} · ${footer}</td></tr>
+</table></td></tr></table></body></html>`
 }
 
-const h = (s: string) => `<h2 style="font-size:22px;font-weight:600;margin:16px 0 8px;color:#21201c">${s}</h2>`
-const p = (s: string) => `<p>${s}</p>`
+const h = (s: string) => `<h1 style="font-size:22px;line-height:30px;font-weight:600;margin:0 0 12px;color:${C.fg}">${s}</h1>`
+const p = (s: string) => `<p style="margin:0 0 12px;color:${C.secondary}">${s}</p>`
 const button = (href: string, label: string) =>
-  `<a href="${href}" style="display:inline-block;padding:10px 16px;background:#21201c;color:#fdfdfc;border-radius:8px;text-decoration:none;font-weight:600;margin-top:16px">${label}</a>`
+  `<a href="${href}" style="display:inline-block;padding:10px 16px;margin-top:12px;background:${C.accent};color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;line-height:20px">${label}</a>`
 
 export function confirmEmail(to: string, confirmUrl: string): Email {
   return {
