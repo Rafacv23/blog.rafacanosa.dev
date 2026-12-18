@@ -8,6 +8,7 @@ import Footer from "../components/Footer.astro"
 import Search from "../components/Search.astro"
 import defaultOg from "../assets/og-default.jpg"
 import { SITE } from "../lib/site"
+import { adClient, adsEnabled } from "../lib/ads"
 
 interface Props {
   title?: string
@@ -17,6 +18,8 @@ interface Props {
   type?: "website" | "article"
   noindex?: boolean
   jsonLd?: object | object[]
+  /** Solo los artículos llevan anuncios: carga el script de AdSense si está configurado. */
+  withAds?: boolean
 }
 
 const {
@@ -27,6 +30,7 @@ const {
   type = "website",
   noindex = false,
   jsonLd,
+  withAds = false,
 } = Astro.props
 
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name
@@ -45,6 +49,17 @@ const ogUrl = new URL(og.src, Astro.site).href
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     {GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />}
+    {adClient && <meta name="google-adsense-account" content={adClient} />}
+    {
+      withAds && adsEnabled && (
+        <script
+          async
+          is:inline
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
     <link rel="icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />

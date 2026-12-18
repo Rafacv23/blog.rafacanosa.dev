@@ -2,6 +2,7 @@
 import { Image, getImage } from "astro:assets"
 import { render, type CollectionEntry } from "astro:content"
 import Base from "../layouts/Base.astro"
+import Ad from "../components/Ad.astro"
 import Carousel from "../components/Carousel.astro"
 import Icon from "../components/Icon.astro"
 import Support from "../components/Support.astro"
@@ -58,7 +59,7 @@ const jsonLd = [
 ]
 ---
 
-<Base title={title} description={description} image={cover} imageAlt={coverAlt} type="article" jsonLd={jsonLd}>
+<Base title={title} description={description} image={cover} imageAlt={coverAlt} type="article" jsonLd={jsonLd} withAds>
   <Fragment slot="head">
     <meta property="article:published_time" content={publishedAt.toISOString()} />
     {updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()} />}
@@ -78,13 +79,14 @@ const jsonLd = [
       </p>
 
       <div class="body">
-        <Toc headings={headings} />
+        <Toc headings={headings}><Ad /></Toc>
         <div class="prose" data-article-body data-pagefind-body>
           <Content />
         </div>
       </div>
     </article>
 
+    <Ad />
     <Support />
     {related.length > 0 && <Carousel title="Te puede interesar" posts={related} />}
     <Newsletter />

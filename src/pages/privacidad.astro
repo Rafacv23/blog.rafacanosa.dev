@@ -1,12 +1,13 @@
 ---
 import Base from "../layouts/Base.astro"
 import { SITE } from "../lib/site"
+import { adsEnabled } from "../lib/ads"
 ---
 
 <Base title="Política de privacidad" description="Qué datos guarda este blog, para qué y cómo borrarlos.">
   <main class="container prose">
     <h1 class="section-title">Política de privacidad</h1>
-    <p>Última actualización: 5 de octubre de 2026.</p>
+    <p>Última actualización: 17 de diciembre de 2026.</p>
 
     <h2>Quién es el responsable</h2>
     <p>
@@ -34,19 +35,63 @@ import { SITE } from "../lib/site"
     <ul>
       <li><strong>Turso</strong> (ChiselStrike Inc.): base de datos donde se guarda tu email.</li>
       <li><strong>Resend</strong> (Plus Five Five Inc.): servicio que envía los emails.</li>
-      <li><strong>Vercel</strong> (Vercel Inc.): alojamiento de la web.</li>
+      <li><strong>Vercel</strong> (Vercel Inc.): alojamiento de la web y analítica de visitas.</li>
+      {adsEnabled && <li><strong>Google</strong> (Google Ireland Ltd.): anuncios de Google AdSense.</li>}
     </ul>
     <p>
       Algunos de estos servicios pueden tratar datos fuera del Espacio Económico Europeo, bajo las garantías previstas en
       el RGPD (cláusulas contractuales tipo o el Marco de Privacidad de Datos UE-EE. UU.).
     </p>
 
-    <h2>Analítica y cookies</h2>
+    <h2>Analítica</h2>
     <p>
-      Este blog <strong>no usa cookies de seguimiento ni publicidad</strong>. Para saber qué artículos se leen uso Vercel
-      Web Analytics, que mide visitas de forma agregada y anónima, sin cookies y sin identificarte. La única información
-      que se guarda en tu navegador es tu preferencia de tema claro u oscuro (en <code>localStorage</code>).
+      Para saber qué artículos se leen uso <strong>Vercel Web Analytics</strong>, que mide visitas de forma agregada y
+      anónima: no usa cookies, no guarda tu IP y no te sigue entre webs. La única información que el propio blog guarda en
+      tu navegador es tu preferencia de tema claro u oscuro (en <code>localStorage</code>).
     </p>
+
+    {
+      // La parte de publicidad solo aparece cuando los anuncios están activos.
+      adsEnabled ? (
+        <>
+          <h2>Publicidad y cookies</h2>
+          <p>
+            Las páginas de artículo muestran como mucho dos anuncios de <strong>Google AdSense</strong>: uno al final del
+            texto y, en pantallas grandes, otro en el lateral bajo el índice. La portada, los listados y el resto de páginas
+            no tienen anuncios.
+          </p>
+          <p>
+            Google y sus socios pueden usar cookies e identificadores similares para mostrar anuncios, limitar cuántas veces
+            ves cada uno, medir su rendimiento y prevenir el fraude. Si das tu consentimiento, también para personalizarlos
+            según tus intereses; si no, los anuncios no se personalizan. Puedes leer cómo usa Google estos datos en{" "}
+            <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">
+              cómo utiliza Google la información de los sitios que usan sus servicios
+            </a>
+            .
+          </p>
+          <p>
+            La primera vez que abres un artículo, un aviso de Google te pregunta si aceptas estas cookies. La base legal es
+            tu consentimiento, y negarte no te impide leer nada.
+          </p>
+
+          <h2>Cómo cambiar tu consentimiento</h2>
+          <p>
+            En cualquier artículo tienes un botón de <strong>privacidad y cookies</strong> (de Google, en una esquina de la
+            pantalla) que vuelve a abrir el aviso para que cambies tu elección. También puedes borrar las cookies de este
+            sitio desde tu navegador y desactivar los anuncios personalizados en{" "}
+            <a href="https://myadcenter.google.com" target="_blank" rel="noopener">
+              Mi Centro de Anuncios de Google
+            </a>
+            .
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>Cookies</h2>
+          <p>Este blog no usa cookies de seguimiento ni de publicidad.</p>
+        </>
+      )
+    }
 
     <h2>Tus derechos</h2>
     <p>
