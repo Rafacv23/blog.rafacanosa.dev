@@ -18,6 +18,8 @@ export default defineConfig({
   trailingSlash: "never",
   // El modo "jsx" de Astro 7 se come los espacios entre elementos en línea.
   compressHTML: true,
+  // El CSS es pequeño (~5 KB): en línea no bloquea el primer pintado con otra petición.
+  build: { inlineStylesheets: "always" },
   // Sin sesiones ni cookies no hay CSRF que evitar, y Gmail/Yahoo hacen POST sin cabecera Origin
   // al darse de baja con un clic (List-Unsubscribe-Post).
   security: { checkOrigin: false },

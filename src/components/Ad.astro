@@ -23,7 +23,14 @@ import { adClient, adSlot, adsEnabled } from "../lib/ads"
 }
 
 <style>
+  /* Reserva el alto típico de una unidad adaptable para que, al llegar, no empuje el contenido.
+     ponytail: alto fijo; si AdSense sirve formatos más altos, ajustar con datos reales de CLS. */
   .ad {
     margin: 2rem 0;
+    min-height: 280px;
+  }
+  /* Sin anuncio que servir, el hueco se quita. */
+  .ad:has(ins[data-ad-status="unfilled"]) {
+    display: none;
   }
 </style>

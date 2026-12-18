@@ -128,6 +128,8 @@ test("anuncios: dos unidades solo en el artículo (lateral solo en escritorio) y
   // Sin el script real la unidad está vacía (alto 0): se mira el ancho, que es lo que decide si se pide.
   const railWidth = () => page.locator(".toc-rail ins.adsbygoogle").evaluate((el) => (el as HTMLElement).offsetWidth)
   expect(await railWidth()).toBe(240)
+  // El hueco reserva su alto antes de que llegue el anuncio: al cargar no empuja el contenido (CLS).
+  expect((await page.locator("main > .ad").boundingBox())?.height).toBeGreaterThanOrEqual(280)
 
   await page.setViewportSize({ width: 390, height: 800 })
   expect(await railWidth()).toBe(0)
