@@ -4,7 +4,7 @@ import { render, type CollectionEntry } from "astro:content"
 import Base from "../layouts/Base.astro"
 import Carousel from "../components/Carousel.astro"
 import Icon from "../components/Icon.astro"
-import Kofi from "../components/Kofi.astro"
+import Support from "../components/Support.astro"
 import Newsletter from "../components/Newsletter.astro"
 import ReadingProgress from "../components/ReadingProgress.astro"
 import Toc from "../components/Toc.astro"
@@ -85,7 +85,7 @@ const jsonLd = [
       </div>
     </article>
 
-    <Kofi />
+    <Support />
     {related.length > 0 && <Carousel title="Te puede interesar" posts={related} />}
     <Newsletter />
   </main>
