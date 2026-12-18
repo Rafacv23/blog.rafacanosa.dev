@@ -24,6 +24,11 @@ describe("correos a suscriptores", () => {
     expect(email.html).not.toContain("/newsletter/baja")
   })
 
+  it("ningún atributo style se corta por unas comillas dobles dentro del CSS", () => {
+    for (const { html } of [confirmEmail("a@b.c", BASE), welcomeEmail("a@b.c", BASE, "tok"), newPostEmail("a@b.c", BASE, "tok", postConHtml)])
+      expect(html).not.toMatch(/style="[^"]*"[^\s>]/)
+  })
+
   it("escapa título y descripción del artículo en el HTML", () => {
     const { html } = newPostEmail("ana@example.com", BASE, "tok", postConHtml)
     expect(html).not.toContain("<script>")
