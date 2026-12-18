@@ -17,9 +17,9 @@ const { title, description, cover, coverAlt } = post.data
       <Image
         src={cover}
         alt={coverAlt}
-        widths={variant === "featured" ? [720, 1440] : [300, 600]}
-        sizes={variant === "featured" ? "(max-width: 720px) 100vw, 720px" : "280px"}
-        loading={variant === "featured" ? "eager" : "lazy"}
+        widths={variant === "featured" ? [480, 720, 1440] : [300, 600]}
+        sizes={variant === "featured" ? "(max-width: 720px) calc(100vw - 2rem), 688px" : "(max-width: 600px) 75vw, 280px"}
+        priority={variant === "featured"}
       />
     )
   }

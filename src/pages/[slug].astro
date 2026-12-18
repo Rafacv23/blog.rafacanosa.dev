@@ -70,7 +70,7 @@ const jsonLd = [
   <main class="container">
     <article>
       <a href="/" class="btn outline back"><Icon name="arrow-left" /> Volver</a>
-      <Image src={cover} alt={coverAlt} widths={[720, 1440]} sizes="(max-width: 720px) 100vw, 720px" loading="eager" class="cover" />
+      <Image src={cover} alt={coverAlt} widths={[480, 720, 1440]} sizes="(max-width: 720px) calc(100vw - 2rem), 688px" priority class="cover" />
       <h1>{title}</h1>
       <p class="description">{description}</p>
       <p class="meta">

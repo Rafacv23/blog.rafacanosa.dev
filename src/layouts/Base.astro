@@ -7,6 +7,7 @@ import Header from "../components/Header.astro"
 import Footer from "../components/Footer.astro"
 import Search from "../components/Search.astro"
 import defaultOg from "../assets/og-default.jpg"
+import geist from "../assets/fonts/GeistVF.woff2?url"
 import { SITE } from "../lib/site"
 import { adClient, adsEnabled } from "../lib/ads"
 
@@ -63,7 +64,7 @@ const ogUrl = new URL(og.src, Astro.site).href
     <link rel="icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preload" href="/fonts/GeistVF.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE.name} />
